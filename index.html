@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HMSI – Pendaftaran Anggota Baru</title>
+<meta name="description" content="Sistem pendaftaran anggota Himpunan Mahasiswa Sistem Informasi (HMSI).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#070B14; --bg2:#0F172A;
+  --text:#F8FAFC; --muted:#94A3B8;
+  --glass:rgba(255,255,255,.06); --glass-hover:rgba(255,255,255,.10);
+  --line:rgba(255,255,255,.14);
+  --accent:linear-gradient(135deg,#38BDF8 0%,#22D3EE 40%,#8B5CF6 100%);
+  --cyan:#22D3EE; --danger:#FB7185; --ok:#34D399;
+  --radius:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color:var(--text);line-height:1.65;min-height:100vh;
+  background:linear-gradient(160deg,var(--bg1),var(--bg2));background-attachment:fixed;
+  overflow-x:hidden;
+}
+/* Ambient orbs */
+.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.5;z-index:-1;pointer-events:none}
+.orb.o1{width:420px;height:420px;background:#2563EB;top:-120px;left:-100px}
+.orb.o2{width:380px;height:380px;background:#7C3AED;top:35%;right:-120px;opacity:.4}
+.orb.o3{width:340px;height:340px;background:#06B6D4;bottom:-120px;left:25%;opacity:.35}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.wrap{width:min(1120px,92%);margin-inline:auto}
+
+/* Glass */
+.glass{
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);
+  transition:background .3s,transform .3s,border-color .3s;
+}
+.glass:hover{background:var(--glass-hover);border-color:rgba(255,255,255,.22)}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  font:inherit;font-weight:700;font-size:.95rem;cursor:pointer;
+  padding:.75rem 1.4rem;border-radius:999px;border:1px solid var(--line);
+  color:var(--text);background:var(--glass);transition:transform .25s,box-shadow .25s,background .25s;
+}
+.btn:hover{transform:translateY(-2px);background:var(--glass-hover)}
+.btn-primary{background:var(--accent);border-color:transparent;color:#04101f;box-shadow:0 8px 28px rgba(56,189,248,.35)}
+.btn-primary:hover{box-shadow:0 12px 36px rgba(139,92,246,.45);background:var(--accent)}
+.btn-danger{color:var(--danger);border-color:rgba(251,113,133,.4)}
+.btn-sm{padding:.4rem .9rem;font-size:.82rem}
+
+/* Navbar — Z top bar */
+header{position:sticky;top:12px;z-index:50;margin-top:12px}
+.navbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 1.1rem;border-radius:999px}
+.brand{display:flex;align-items:center;gap:.7rem;font-weight:800;letter-spacing:.01em}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--accent);display:grid;place-items:center;color:#04101f;font-weight:800}
+.brand small{display:block;font-weight:500;font-size:.72rem;color:var(--muted);line-height:1.2}
+nav{display:flex;align-items:center;gap:.4rem}
+nav a.link{padding:.45rem .9rem;border-radius:999px;color:var(--muted);font-weight:600;font-size:.92rem;transition:.25s}
+nav a.link:hover,nav a.link.active{color:var(--text);background:rgba(255,255,255,.1)}
+
+/* Hero — Z diagonal */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:2.5rem;padding:4.5rem 0 3rem;min-height:70vh}
+.hero-text{align-self:start}
+.pill{display:inline-block;padding:.35rem .9rem;border-radius:999px;font-size:.82rem;font-weight:600;color:var(--cyan);margin-bottom:1.2rem}
+h1{font-size:clamp(2.2rem,5.2vw,3.9rem);line-height:1.08;font-weight:800;letter-spacing:-.025em;margin-bottom:1.2rem}
+h1 span{background:var(--accent);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);max-width:52ch;margin-bottom:1.8rem}
+.cta-row{display:flex;flex-wrap:wrap;gap:.8rem}
+.spotlight{align-self:end;padding:1.8rem;position:relative}
+.spotlight h2{font-size:1.15rem;margin-bottom:.4rem}
+.spotlight p{color:var(--muted);font-size:.92rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1.3rem}
+.stat{padding:.9rem .6rem;text-align:center;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.stat b{display:block;font-size:1.5rem;background:var(--accent);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:.75rem;color:var(--muted)}
+
+/* Sections */
+section.block{padding:3rem 0}
+.sec-head{margin-bottom:1.6rem}
+.sec-head h2{font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.02em}
+.sec-head p{color:var(--muted);max-width:60ch}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start}
+.card{padding:1.6rem}
+.card h3{font-size:1.15rem;margin-bottom:1rem}
+.goals{list-style:none;display:grid;gap:.9rem}
+.goals li{display:flex;gap:.8rem;color:var(--muted);font-size:.95rem}
+.goals li::before{content:"";flex:none;width:10px;height:10px;margin-top:.55rem;border-radius:50%;background:var(--accent)}
+.goals b{color:var(--text)}
+.events{display:grid;gap:.9rem}
+.event{display:flex;gap:1rem;align-items:center;padding:.9rem 1rem;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.date{flex:none;width:58px;text-align:center;padding:.4rem 0;border-radius:14px;background:var(--accent);color:#04101f;font-weight:800;line-height:1.1}
+.date small{display:block;font-size:.68rem;font-weight:700}
+.event h4{font-size:.98rem}
+.event p{font-size:.84rem;color:var(--muted)}
+
+/* Form */
+.form-card{padding:2rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.field{display:flex;flex-direction:column;gap:.4rem}
+.field.full{grid-column:1/-1}
+label{font-weight:600;font-size:.9rem}
+input,select,textarea{
+  font:inherit;color:var(--text);width:100%;padding:.8rem 1rem;border-radius:14px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);transition:.25s;
+}
+select option{background:#0F172A;color:var(--text)}
+textarea{min-height:120px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#64748B}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.2);background:rgba(255,255,255,.08)}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border-color:var(--danger);box-shadow:0 0 0 3px rgba(251,113,133,.15)}
+.error{min-height:1.1rem;font-size:.8rem;color:var(--danger);font-weight:500}
+.hint{font-size:.78rem;color:var(--muted);text-align:right}
+.form-actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.4rem}
+
+/* Table */
+.table-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.counter{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem 1rem;border-radius:999px;font-weight:700;font-size:.9rem}
+.counter b{color:var(--cyan)}
+.table-wrap{overflow-x:auto;padding:.5rem}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{padding:.9rem 1rem;text-align:left;font-size:.9rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.82rem}
+tbody tr{transition:background .25s}
+tbody tr:hover{background:rgba(255,255,255,.05)}
+tbody tr:last-child td{border-bottom:0}
+td.reason{max-width:280px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:2rem 1rem !important}
+
+
+/* Kegiatan klik */
+button.event{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .25s,border-color .25s,transform .25s}
+button.event:hover{background:rgba(255,255,255,.09);border-color:rgba(34,211,238,.5);transform:translateX(4px)}
+.event .more{margin-left:auto;flex:none;color:var(--cyan);font-size:1.3rem;line-height:1}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;font-size:.75rem;font-weight:700;background:rgba(34,211,238,.14);color:var(--cyan);margin-bottom:.6rem}
+.detail-desc{color:var(--muted);font-size:.93rem;margin-bottom:1.1rem}
+.modal-actions{display:flex;gap:.7rem;flex-wrap:wrap}
+
+/* Modal */
+.overlay{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:1rem;background:rgba(3,6,14,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.overlay.open{display:grid;animation:fade .25s ease}
+.modal{width:min(520px,100%);max-height:90vh;overflow:auto;padding:2rem;animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}
+.modal .check{width:56px;height:56px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:#04101f;font-size:1.6rem;font-weight:800;margin-bottom:1rem}
+.modal h3{font-size:1.4rem;margin-bottom:.3rem}
+.modal > p{color:var(--muted);font-size:.92rem;margin-bottom:1.2rem}
+.summary{display:grid;gap:.7rem;margin-bottom:1.5rem}
+.summary div{padding:.7rem 1rem;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.summary dt{font-size:.74rem;color:var(--muted)}
+.summary dd{font-size:.95rem;word-break:break-word}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+
+footer{padding:2.5rem 0 3rem;text-align:center;color:var(--muted);font-size:.88rem}
+footer .glass{padding:1.2rem}
+
+/* Responsive */
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;min-height:0;padding-top:3rem}
+  .spotlight{align-self:stretch}
+  .grid2{grid-template-columns:1fr}
+}
+@media (max-width:680px){
+  .navbar{border-radius:26px;flex-wrap:wrap;justify-content:center}
+  nav{flex-wrap:wrap;justify-content:center}
+  .brand small{display:none}
+  .form-grid{grid-template-columns:1fr}
+  .form-card{padding:1.3rem}
+  .stats{grid-template-columns:1fr 1fr 1fr;gap:.5rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+
+<header>
+  <div class="wrap">
+    <div class="navbar glass">
+      <a href="#beranda" class="brand" aria-label="HMSI beranda">
+        <span class="logo" aria-hidden="true">H</span>
+        <span>HMSI<small>Himpunan Mahasiswa Sistem Informasi</small></span>
+      </a>
+      <nav aria-label="Navigasi utama">
+        <a class="link" href="#profil">Profil</a>
+        <a class="link" href="#kegiatan">Kegiatan</a>
+        <a class="link" href="#daftar">Daftar</a>
+        <a class="btn btn-primary btn-sm" href="#daftar">Daftar Sekarang</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main id="beranda">
+  <div class="wrap">
+    <section class="hero" id="profil" aria-labelledby="judul-utama">
+      <article class="hero-text">
+        <span class="pill glass">Pendaftaran anggota baru dibuka</span>
+        <h1 id="judul-utama">Tumbuh bersama, <span>berkarya untuk kampus.</span></h1>
+        <p class="lead">HMSI adalah wadah mahasiswa Sistem Informasi untuk belajar di luar kelas, membangun proyek nyata, dan memperluas jejaring. Sejak berdiri, kami menjalankan pelatihan, kompetisi, dan pengabdian masyarakat setiap semester.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#daftar">Daftar Sekarang</a>
+          <a class="btn" href="#kegiatan">Lihat Kegiatan</a>
+        </div>
+      </article>
+      <aside class="spotlight glass" aria-label="Sorotan organisasi">
+        <h2>Nilai utama kami</h2>
+        <p>Kolaborasi, inovasi, dan integritas. Setiap anggota mendapat mentor, ruang berkarya, dan kesempatan memimpin proyek.</p>
+        <div class="stats">
+          <div class="stat"><b>120+</b><span>Anggota aktif</span></div>
+          <div class="stat"><b>18</b><span>Kegiatan/tahun</span></div>
+          <div class="stat"><b>6</b><span>Divisi</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="block" aria-labelledby="judul-tujuan" id="kegiatan">
+      <div class="sec-head">
+        <h2 id="judul-tujuan">Tujuan &amp; kegiatan</h2>
+        <p>Apa yang ingin kami capai dan apa yang akan kamu ikuti setelah bergabung.</p>
+      </div>
+      <div class="grid2">
+        <article class="card glass">
+          <h3>Tujuan organisasi</h3>
+          <ul class="goals">
+            <li><span><b>Mengembangkan kompetensi.</b> Pelatihan pemrograman, desain, dan jaringan yang berkelanjutan.</span></li>
+            <li><span><b>Membangun karakter.</b> Melatih kepemimpinan, komunikasi, dan kerja tim.</span></li>
+            <li><span><b>Mengabdi pada masyarakat.</b> Menerapkan ilmu lewat literasi digital dan proyek sosial.</span></li>
+            <li><span><b>Memperluas jejaring.</b> Terhubung dengan alumni, komunitas, dan industri.</span></li>
+          </ul>
+        </article>
+        <article class="card glass">
+          <h3>Informasi kegiatan</h3>
+          <div class="events" id="daftarKegiatan"></div>
+          <p class="hint" style="text-align:left;margin-top:.9rem">Klik kegiatan untuk melihat detailnya.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="block" id="daftar" aria-labelledby="judul-form">
+      <div class="sec-head">
+        <h2 id="judul-form">Formulir pendaftaran</h2>
+        <p>Isi data dengan benar. Semua kolom wajib diisi.</p>
+      </div>
+      <form id="formDaftar" class="form-card glass" novalidate>
+        <div class="form-grid">
+          <div class="field" data-field="nama">
+            <label for="nama">Nama lengkap</label>
+            <input id="nama" name="nama" type="text" placeholder="Contoh: Budi Santoso" autocomplete="name" aria-describedby="err-nama">
+            <span class="error" id="err-nama" role="alert"></span>
+          </div>
+          <div class="field" data-field="nim">
+            <label for="nim">NIM</label>
+            <input id="nim" name="nim" type="text" inputmode="numeric" placeholder="Contoh: 241091700001" aria-describedby="err-nim">
+            <span class="error" id="err-nim" role="alert"></span>
+          </div>
+          <div class="field" data-field="email">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="nama@email.com" autocomplete="email" aria-describedby="err-email">
+            <span class="error" id="err-email" role="alert"></span>
+          </div>
+          <div class="field" data-field="prodi">
+            <label for="prodi">Program studi</label>
+            <select id="prodi" name="prodi" aria-describedby="err-prodi">
+              <option value="">Pilih program studi</option>
+              <option>Sistem Informasi</option>
+              <option>Teknik Informatika</option>
+              <option>Teknik Komputer</option>
+              <option>Manajemen Informatika</option>
+              <option>Desain Komunikasi Visual</option>
+              <option>Lainnya</option>
+            </select>
+            <span class="error" id="err-prodi" role="alert"></span>
+          </div>
+          <div class="field full" data-field="alasan">
+            <label for="alasan">Alasan bergabung</label>
+            <textarea id="alasan" name="alasan" maxlength="300" placeholder="Ceritakan singkat motivasi dan harapanmu bergabung di HMSI." aria-describedby="err-alasan"></textarea>
+            <div style="display:flex;justify-content:space-between;gap:1rem">
+              <span class="error" id="err-alasan" role="alert"></span>
+              <span class="hint" id="hitung">0/300</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Kirim pendaftaran</button>
+          <button type="reset" class="btn" id="btnReset">Kosongkan formulir</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="block" aria-labelledby="judul-tabel">
+      <div class="table-top">
+        <div class="sec-head" style="margin:0">
+          <h2 id="judul-tabel">Daftar pendaftar sementara</h2>
+          <p>Data tersimpan di halaman ini selama belum dimuat ulang.</p>
+        </div>
+        <div style="display:flex;gap:.7rem;align-items:center;flex-wrap:wrap">
+          <span class="counter glass" aria-live="polite">Total: <b id="jumlah">0</b> pendaftar</span>
+          <button type="button" class="btn btn-danger btn-sm" id="hapusSemua">Hapus semua</button>
+        </div>
+      </div>
+      <div class="table-wrap glass">
+        <table>
+          <caption class="sr" style="position:absolute;left:-9999px">Tabel pendaftar sementara</caption>
+          <thead>
+            <tr><th scope="col">No</th><th scope="col">Nama</th><th scope="col">NIM</th><th scope="col">Email</th><th scope="col">Program studi</th><th scope="col">Alasan</th><th scope="col">Aksi</th></tr>
+          </thead>
+          <tbody id="isiTabel"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap"><div class="glass">&copy; <span id="tahun"></span> HMSI – Himpunan Mahasiswa Sistem Informasi. Dibuat untuk pembelajaran.</div></div>
+</footer>
+
+<!-- Modal konfirmasi -->
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="modalJudul" tabindex="-1">
+    <div class="check" aria-hidden="true">&#10003;</div>
+    <h3 id="modalJudul">Pendaftaran berhasil</h3>
+    <p>Terima kasih sudah mendaftar. Berikut ringkasan datamu.</p>
+    <dl class="summary" id="ringkasan"></dl>
+    <button type="button" class="btn btn-primary" id="tutupModal">Tutup</button>
+  </div>
+</div>
+
+<!-- Modal detail kegiatan -->
+<div class="overlay" id="overlayKegiatan" aria-hidden="true">
+  <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="kgJudul" tabindex="-1">
+    <span class="badge" id="kgKategori"></span>
+    <h3 id="kgJudul"></h3>
+    <p class="detail-desc" id="kgDeskripsi"></p>
+    <dl class="summary" id="kgDetail"></dl>
+    <div class="modal-actions">
+      <a class="btn btn-primary" href="#daftar" id="kgDaftar">Daftar jadi anggota</a>
+      <button type="button" class="btn" id="kgTutup">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var form = document.getElementById('formDaftar');
+  var overlay = document.getElementById('overlay');
+  var modal = overlay.querySelector('.modal');
+  var tbody = document.getElementById('isiTabel');
+  var jumlah = document.getElementById('jumlah');
+  var alasan = document.getElementById('alasan');
+  var hitung = document.getElementById('hitung');
+  var pendaftar = [];
+  var lastFocus = null;
+
+  document.getElementById('tahun').textContent = new Date().getFullYear();
+
+  /* ---------- Validasi ---------- */
+  var rules = {
+    nama: function (v) {
+      if (!v) return 'Nama lengkap wajib diisi.';
+      if (v.length < 3) return 'Nama minimal 3 karakter.';
+      return '';
+    },
+    nim: function (v) {
+      if (!v) return 'NIM wajib diisi.';
+      if (!/^\d+$/.test(v)) return 'NIM hanya boleh berisi angka.';
+      if (v.length < 8 || v.length > 15) return 'NIM harus 8–15 digit.';
+      if (pendaftar.some(function (p) { return p.nim === v; })) return 'NIM ini sudah terdaftar.';
+      return '';
+    },
+    email: function (v) {
+      if (!v) return 'Email wajib diisi.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return 'Format email tidak valid. Contoh: nama@email.com';
+      return '';
+    },
+    prodi: function (v) { return v ? '' : 'Pilih salah satu program studi.'; },
+    alasan: function (v) {
+      if (!v) return 'Alasan bergabung wajib diisi.';
+      if (v.length < 15) return 'Jelaskan alasanmu minimal 15 karakter.';
+      return '';
+    }
+  };
+
+  function getVal(name) { return form.elements[name].value.trim(); }
+
+  function validateField(name) {
+    var msg = rules[name](getVal(name));
+    var wrap = form.querySelector('[data-field="' + name + '"]');
+    wrap.classList.toggle('invalid', !!msg);
+    form.elements[name].setAttribute('aria-invalid', msg ? 'true' : 'false');
+    document.getElementById('err-' + name).textContent = msg;
+    return !msg;
+  }
+
+  Object.keys(rules).forEach(function (name) {
+    var el = form.elements[name];
+    el.addEventListener('blur', function () { validateField(name); });
+    el.addEventListener('input', function () {
+      if (el.closest('.field').classList.contains('invalid')) validateField(name);
+    });
+    el.addEventListener('change', function () {
+      if (el.tagName === 'SELECT') validateField(name);
+    });
+  });
+
+  alasan.addEventListener('input', function () {
+    hitung.textContent = alasan.value.length + '/300';
+  });
+
+  /* ---------- Submit ---------- */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var firstInvalid = null;
+    Object.keys(rules).forEach(function (name) {
+      if (!validateField(name) && !firstInvalid) firstInvalid = form.elements[name];
+    });
+    if (firstInvalid) { firstInvalid.focus(); return; }
+
+    var data = {
+      nama: getVal('nama'), nim: getVal('nim'), email: getVal('email'),
+      prodi: getVal('prodi'), alasan: getVal('alasan')
+    };
+    pendaftar.push(data);
+    renderTabel();
+    tampilModal(data);
+    form.reset();
+    hitung.textContent = '0/300';
+    form.querySelectorAll('.field').forEach(function (f) { f.classList.remove('invalid'); });
+    form.querySelectorAll('.error').forEach(function (s) { s.textContent = ''; });
+  });
+
+  document.getElementById('btnReset').addEventListener('click', function () {
+    setTimeout(function () {
+      hitung.textContent = '0/300';
+      form.querySelectorAll('.field').forEach(function (f) { f.classList.remove('invalid'); });
+      form.querySelectorAll('.error').forEach(function (s) { s.textContent = ''; });
+    }, 0);
+  });
+
+  /* ---------- Tabel ---------- */
+  function cell(text, cls) {
+    var td = document.createElement('td');
+    td.textContent = text;
+    if (cls) td.className = cls;
+    return td;
+  }
+
+  function renderTabel() {
+    tbody.innerHTML = '';
+    jumlah.textContent = pendaftar.length;
+    if (!pendaftar.length) {
+      var tr = document.createElement('tr');
+      var td = cell('Belum ada pendaftar. Isi formulir di atas untuk menambahkan data.', 'empty');
+      td.colSpan = 7;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+    pendaftar.forEach(function (p, i) {
+      var tr = document.createElement('tr');
+      tr.appendChild(cell(i + 1));
+      tr.appendChild(cell(p.nama));
+      tr.appendChild(cell(p.nim));
+      tr.appendChild(cell(p.email));
+      tr.appendChild(cell(p.prodi));
+      tr.appendChild(cell(p.alasan, 'reason'));
+      var aksi = document.createElement('td');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-danger btn-sm';
+      btn.textContent = 'Hapus';
+      btn.setAttribute('aria-label', 'Hapus pendaftar ' + p.nama);
+      btn.addEventListener('click', function () {
+        pendaftar.splice(i, 1);
+        renderTabel();
+      });
+      aksi.appendChild(btn);
+      tr.appendChild(aksi);
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('hapusSemua').addEventListener('click', function () {
+    if (!pendaftar.length) return;
+    if (window.confirm('Hapus semua data pendaftar sementara?')) {
+      pendaftar = [];
+      renderTabel();
+    }
+  });
+
+  /* ---------- Modal ---------- */
+  function tampilModal(d) {
+    var dl = document.getElementById('ringkasan');
+    dl.innerHTML = '';
+    [['Nama lengkap', d.nama], ['NIM', d.nim], ['Email', d.email], ['Program studi', d.prodi], ['Alasan bergabung', d.alasan]]
+      .forEach(function (r) {
+        var box = document.createElement('div');
+        var dt = document.createElement('dt'); dt.textContent = r[0];
+        var dd = document.createElement('dd'); dd.textContent = r[1];
+        box.appendChild(dt); box.appendChild(dd); dl.appendChild(box);
+      });
+    lastFocus = document.activeElement;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    modal.focus();
+  }
+
+  function tutup() {
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  document.getElementById('tutupModal').addEventListener('click', tutup);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) tutup(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (overlayKg.classList.contains('open')) tutupKegiatan();
+    else if (overlay.classList.contains('open')) tutup();
+  });
+
+
+  /* ---------- Kegiatan (klik untuk detail) ---------- */
+  var kegiatan = [
+    { judul: 'Workshop Web Dasar', kategori: 'Pelatihan', hari: 16, bulan: 'JAN', tanggal: 'Sabtu, 16 Januari 2027', waktu: '09.00 – 15.00 WIB', tempat: 'Aula Gedung A, Lantai 2', kuota: '60 peserta', biaya: 'Gratis untuk anggota',
+      deskripsi: 'Belajar HTML, CSS, dan JavaScript dari nol sampai bisa membuat halaman sendiri. Peserta membawa laptop; materi dan sertifikat disediakan panitia.' },
+    { judul: 'Hackathon Kampus', kategori: 'Kompetisi', hari: 30, bulan: 'JAN', tanggal: 'Sabtu–Minggu, 30–31 Januari 2027', waktu: '08.00 – 08.00 WIB (24 jam)', tempat: 'Laboratorium Komputer Terpadu', kuota: '20 tim (3–4 orang/tim)', biaya: 'Rp25.000 per tim',
+      deskripsi: 'Kompetisi 24 jam membangun solusi digital untuk masalah di lingkungan kampus. Tim terbaik mendapat hadiah dan kesempatan magang di mitra industri.' },
+    { judul: 'Bakti Digital Desa', kategori: 'Pengabdian', hari: 13, bulan: 'FEB', tanggal: 'Sabtu, 13 Februari 2027', waktu: '08.00 – 13.00 WIB', tempat: 'Balai Desa mitra (titik kumpul: gerbang kampus)', kuota: '30 relawan', biaya: 'Gratis, transport ditanggung panitia',
+      deskripsi: 'Pelatihan literasi digital untuk warga dan pelaku UMKM sekitar: keamanan akun, belanja online, dan promosi lewat media sosial.' }
+  ];
+  var overlayKg = document.getElementById('overlayKegiatan');
+  var daftarKg = document.getElementById('daftarKegiatan');
+
+  kegiatan.forEach(function (k) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'event';
+    b.setAttribute('aria-haspopup', 'dialog');
+    var d = document.createElement('div'); d.className = 'date';
+    d.appendChild(document.createTextNode(k.hari));
+    var sm = document.createElement('small'); sm.textContent = k.bulan; d.appendChild(sm);
+    var t = document.createElement('div');
+    var h = document.createElement('h4'); h.textContent = k.judul;
+    var p = document.createElement('p'); p.textContent = k.waktu + ' · ' + k.tempat;
+    t.appendChild(h); t.appendChild(p);
+    var more = document.createElement('span'); more.className = 'more'; more.setAttribute('aria-hidden', 'true'); more.innerHTML = '&rsaquo;';
+    b.appendChild(d); b.appendChild(t); b.appendChild(more);
+    b.addEventListener('click', function () { bukaKegiatan(k); });
+    daftarKg.appendChild(b);
+  });
+
+  function bukaKegiatan(k) {
+    document.getElementById('kgKategori').textContent = k.kategori;
+    document.getElementById('kgJudul').textContent = k.judul;
+    document.getElementById('kgDeskripsi').textContent = k.deskripsi;
+    var dl = document.getElementById('kgDetail');
+    dl.innerHTML = '';
+    [['Tanggal', k.tanggal], ['Waktu', k.waktu], ['Tempat', k.tempat], ['Kuota', k.kuota], ['Biaya', k.biaya]].forEach(function (r) {
+      var box = document.createElement('div');
+      var dt = document.createElement('dt'); dt.textContent = r[0];
+      var dd = document.createElement('dd'); dd.textContent = r[1];
+      box.appendChild(dt); box.appendChild(dd); dl.appendChild(box);
+    });
+    lastFocus = document.activeElement;
+    overlayKg.classList.add('open');
+    overlayKg.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    overlayKg.querySelector('.modal').focus();
+  }
+
+  function tutupKegiatan(fokus) {
+    overlayKg.classList.remove('open');
+    overlayKg.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (fokus !== false && lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  document.getElementById('kgTutup').addEventListener('click', function () { tutupKegiatan(); });
+  document.getElementById('kgDaftar').addEventListener('click', function () { tutupKegiatan(false); });
+  overlayKg.addEventListener('click', function (e) { if (e.target === overlayKg) tutupKegiatan(); });
+
+  /* ---------- Nav aktif saat scroll ---------- */
+  var links = document.querySelectorAll('nav a.link');
+  var targets = Array.prototype.map.call(links, function (a) { return document.querySelector(a.getAttribute('href')); });
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY + 140, current = -1;
+    targets.forEach(function (t, i) { if (t && t.offsetTop <= y) current = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === current); });
+  }, { passive: true });
+
+  renderTabel();
+})();
+</script>
+</body>
+</html>
